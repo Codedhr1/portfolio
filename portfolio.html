@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Figma Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #a259ff;
+    --accent2: #1abcfe;
+    --accent3: #f24e1e;
+    --accent4: #0acf83;
+    --white: #f0f0f8;
+    --muted: #6b6b80;
+    --text: #c8c8d8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── HERO ── */
+  header {
+    position: relative;
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 50%, rgba(162,89,255,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 70% 40%, rgba(26,188,254,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .figma-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s forwards;
+  }
+
+  .figma-icon {
+    width: 36px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 3rem;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s forwards;
+  }
+
+  /* ── FILTER TABS ── */
+  .filter-bar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3.5rem;
+    padding: 0 1rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.5s forwards;
+  }
+
+  .filter-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 0.45rem 1.1rem;
+    border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--white);
+    background: rgba(162,89,255,0.12);
+  }
+
+  /* ── GRID ── */
+  main {
+    padding: 0 clamp(1rem, 4vw, 3rem) 6rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(.22,.68,0,1.2), border-color 0.2s, box-shadow 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.5s forwards;
+    text-decoration: none;
+    display: block;
+    position: relative;
+  }
+
+  .card:hover {
+    transform: translateY(-6px) scale(1.01);
+    border-color: rgba(162,89,255,0.5);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(162,89,255,0.15);
+  }
+
+  .card:hover .card-img img {
+    transform: scale(1.05);
+  }
+
+  .card:hover .arrow {
+    opacity: 1;
+    transform: translate(0,0);
+  }
+
+  /* Featured card spans 2 cols */
+  .card.featured {
+    grid-column: span 2;
+  }
+
+  @media (max-width: 800px) {
+    .card.featured { grid-column: span 1; }
+  }
+
+  .card-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    background: var(--surface);
+    position: relative;
+  }
+
+  .card.featured .card-img {
+    aspect-ratio: 21/9;
+  }
+
+  .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(.22,.68,0,1.2);
+    display: block;
+  }
+
+  /* Fallback placeholder when image hasn't loaded */
+  .card-img .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    background: var(--surface);
+  }
+
+  .card-body {
+    padding: 1.25rem 1.4rem 1.4rem;
+  }
+
+  .tag-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+    border: 1px solid;
+  }
+
+  .tag-ui       { color: #a259ff; border-color: rgba(162,89,255,0.35); background: rgba(162,89,255,0.08); }
+  .tag-brand    { color: #f24e1e; border-color: rgba(242,78,30,0.35);  background: rgba(242,78,30,0.08);  }
+  .tag-proto    { color: #1abcfe; border-color: rgba(26,188,254,0.35); background: rgba(26,188,254,0.08); }
+  .tag-motion   { color: #0acf83; border-color: rgba(10,207,131,0.35); background: rgba(10,207,131,0.08); }
+  .tag-system   { color: #ffb627; border-color: rgba(255,182,39,0.35); background: rgba(255,182,39,0.08); }
+  .tag-ux       { color: #ff7262; border-color: rgba(255,114,98,0.35); background: rgba(255,114,98,0.08); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+
+  .card-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .arrow {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translate(4px, -4px);
+    transition: all 0.25s;
+  }
+
+  .arrow svg { color: white; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MODAL / LIGHTBOX ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    max-width: 900px;
+    width: 100%;
+    overflow: hidden;
+    transform: scale(0.93);
+    transition: transform 0.3s cubic-bezier(.22,.68,0,1.2);
+  }
+
+  .modal-overlay.open .modal { transform: scale(1); }
+
+  .modal-img {
+    width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    background: var(--surface);
+    display: block;
+  }
+
+  .modal-info {
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover { background: var(--accent); border-color: var(--accent); }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--white);
+    margin: 0.5rem 0 0.5rem;
+  }
+
+  .modal-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .open-figma {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.2rem;
+    padding: 0.6rem 1.3rem;
+    background: var(--accent);
+    color: white;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .open-figma:hover { opacity: 0.85; }
+
+  /* hidden card utility */
+  .card.hidden { display: none; }
+
+  /* ── OWNER PROFILE ── */
+  .owner-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.1s forwards;
+  }
+
+  .owner-avatar-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+  }
+
+  .owner-avatar-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent4));
+    z-index: 0;
+    animation: spin 4s linear infinite;
+  }
+
+  .owner-avatar-wrap::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    z-index: 0;
+    filter: blur(12px);
+    opacity: 0.6;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .owner-avatar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    border: 4px solid var(--bg);
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+
+  .owner-badge {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+    background: var(--accent4);
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .owner-info {
+    text-align: center;
+  }
+
+  .owner-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .owner-role {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-glow"></div>
+
+  
+  <div class="owner-profile">
+    <div class="owner-avatar-wrap">
+      
+      <div class="owner-badge">✓</div>
+    </div>
+    <div class="owner-info">
+ 
+      <div class="owner-role">Figma Designer</div>
+    </div>
+  </div>
+
+  <div class="figma-logo">
+    <!-- Figma SVG logo mark -->
+    <svg class="figma-icon" viewBox="0 0 38 57" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M19 28.5C19 24.91 21.91 22 25.5 22C29.09 22 32 24.91 32 28.5C32 32.09 29.09 35 25.5 35C21.91 35 19 32.09 19 28.5Z" fill="#1ABCFE"/>
+      <path d="M6 42.5C6 38.91 8.91 36 12.5 36H19V42.5C19 46.09 16.09 49 12.5 49C8.91 49 6 46.09 6 42.5Z" fill="#0ACF83"/>
+      <path d="M19 8V22H25.5C29.09 22 32 19.09 32 15.5C32 11.91 29.09 9 25.5 9L19 8Z" fill="#FF7262"/>
+      <path d="M6 15.5C6 19.09 8.91 22 12.5 22H19V9H12.5C8.91 9 6 11.91 6 15.5Z" fill="#F24E1E"/>
+      <path d="M6 28.5C6 32.09 8.91 35 12.5 35H19V22H12.5C8.91 22 6 24.91 6 28.5Z" fill="#A259FF"/>
+    </svg>
+    <span class="logo-text">Figma Portfolio</span>
+  </div>
+
+  <h1>Design that <span>speaks</span><br>for itself</h1>
+  <p class="subtitle">A showcase of what's possible in Figma — from UI kits to prototypes, brand systems to motion.</p>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-filter="all">All Work</button>
+    <button class="filter-btn" data-filter="ui">UI Design</button>
+    <button class="filter-btn" data-filter="brand">Branding</button>
+    <button class="filter-btn" data-filter="proto">Prototyping</button>
+    <button class="filter-btn" data-filter="motion">Motion</button>
+    <button class="filter-btn" data-filter="system">Design System</button>
+    <button class="filter-btn" data-filter="ux">UX Research</button>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  Built to showcase Figma capabilities &mdash; Click any card to preview the work.
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+  
+    <div class="modal-info">
+      <div class="tag-row" id="modalTags"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <a class="open-figma" id="modalLink" href="#" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View in Figma
+      </a>
+    </div>
+  </div>
+  <button class="modal-close" id="modalClose">✕</button>
+</div>
+
+<script>
+// ── DATA ──
+// Using Unsplash for placeholder images (real design screenshots would go here)
+const projects = [
+  {
+    id: 1,
+    title: "Finance Dashboard UI",
+    desc: "Complete multi-screen dashboard with dark mode, data visualisation components, and auto-layout. Built using Figma's grid system and component variants.",
+    tags: ["ui"],
+    tagLabels: [{ cls: "tag-ui", label: "UI Design" }],
+    img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&q=80",
+    link: "https://www.figma.com/community/file/1242978846697461682",
+    featured: true
+  },
+  {
+    id: 2,
+    title: "Mobile App Prototype",
+    desc: "Fully interactive prototype with smart animate transitions, overlay menus, and conditional logic — all clickable, zero code.",
+    tags: ["proto"],
+    tagLabels: [{ cls: "tag-proto", label: "Prototyping" }],
+    img: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=900&q=80",
+    link: "https://www.figma.com/community/file/1101554696128989974",
+    featured: false
+  },
+  {
+    id: 3,
+    title: "Brand Identity System",
+    desc: "Logo construction, colour tokens, typography scale, and brand guidelines — all living in a single Figma file with published styles.",
+    tags: ["brand"],
+    tagLabels: [{ cls: "tag-brand", label: "Branding" }],
+    img: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=900&q=80",
+    link: "https://www.figma.com/community/file/1005979211565/",
+    featured: false
+  },
+  {
+    id: 4,
+    title: "Design Token System",
+    desc: "End-to-end design system with primitive tokens, semantic tokens, component library, and documentation pages. 200+ components.",
+    tags: ["system"],
+    tagLabels: [{ cls: "tag-system", label: "Design System" }],
+    img: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=900&q=80",
+    link: "https://www.figma.com/community/file/1027985785294853946",
+    featured: false
+  },
+  {
+    id: 5,
+    title: "Motion Design — Micro-interactions",
+    desc: "Animated components using Figma's Smart Animate — loading states, toggle switches, card hover effects, and skeleton screens.",
+    tags: ["motion"],
+    tagLabels: [{ cls: "tag-motion", label: "Motion" }],
+    img: "https://images.unsplash.com/photo-1550439062-609e1531270e?w=900&q=80",
+    link: "https://www.figma.com/community/file/1077639538578986458",
+    featured: false
+  },
+  {
+    id: 6,
+    title: "UX Research & Journey Maps",
+    desc: "User journey maps, affinity diagrams, and interview synthesis boards — all collaboratively created in Figma with FigJam.",
+    tags: ["ux"],
+    tagLabels: [{ cls: "tag-ux", label: "UX Research" }],
+    img: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=900&q=80",
+    link: "https://www.figma.com/community/file/930412977244428741",
+    featured: false
+  },
+  {
+    id: 7,
+    title: "E-commerce Landing Page",
+    desc: "Pixel-perfect responsive landing page using Figma's auto-layout, constraints, and breakpoint frames for desktop, tablet, and mobile.",
+    tags: ["ui"],
+    tagLabels: [{ cls: "tag-ui", label: "UI Design" }],
+    img: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=900&q=80",
+    link: "https://www.figma.com/community/file/1015777149728013397",
+    featured: false
+  },
+  {
+    id: 8,
+    title: "Logo Animation Storyboard",
+    desc: "Frame-by-frame logo reveal animated in Figma Prototype mode — exported as GIF/Lottie-ready JSON for dev handoff.",
+    tags: ["motion", "brand"],
+    tagLabels: [{ cls: "tag-motion", label: "Motion" }, { cls: "tag-brand", label: "Branding" }],
+    img: "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=900&q=80",
+    link: "https://www.figma.com/community/file/931125671517792979",
+    featured: false
+  },
+  {
+    id: 9,
+    title: "Onboarding Flow Prototype",
+    desc: "12-screen onboarding flow with progress indicators, animated illustrations, and branching logic — ready for usability testing.",
+    tags: ["proto", "ux"],
+    tagLabels: [{ cls: "tag-proto", label: "Prototyping" }, { cls: "tag-ux", label: "UX Research" }],
+    img: "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=900&q=80",
+    link: "https://www.figma.com/community/file/1091883720661519985",
+    featured: false
+  }
+];
+
+// ── RENDER GRID ──
+const grid = document.getElementById('grid');
+
+function renderCards(filter) {
+  grid.innerHTML = '';
+  const filtered = filter === 'all'
+    ? projects
+    : projects.filter(p => p.tags.includes(filter));
+
+  filtered.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (p.featured && filter === 'all' ? ' featured' : '');
+    card.style.animationDelay = `${0.05 * i + 0.1}s`;
+
+    card.innerHTML = `
+      <div class="card-img">
+        <div class="placeholder">${['🎨','📱','✏️','🔧','🎬','🔍','🛍️','💫','🚀'][p.id - 1]}</div>
+        <img src="${p.img}" alt="${p.title}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'">
+      </div>
+      <div class="card-body">
+        <div class="tag-row">
+          ${p.tagLabels.map(t => `<span class="tag ${t.cls}">${t.label}</span>`).join('')}
+        </div>
+        <div class="card-title">${p.title}</div>
+        <div class="card-desc">${p.desc}</div>
+      </div>
+      <div class="arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(p));
+    grid.appendChild(card);
+  });
+}
+
+renderCards('all');
+
+// ── FILTER ──
+document.getElementById('filterBar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards(btn.dataset.filter);
+});
+
+// ── MODAL ──
+const overlay   = document.getElementById('modalOverlay');
+const modalImg  = document.getElementById('modalImg');
+const modalTitle= document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalTags = document.getElementById('modalTags');
+const modalLink = document.getElementById('modalLink');
+
+function openModal(p) {
+  modalImg.src = p.img;
+  modalImg.alt = p.title;
+  modalTitle.textContent = p.title;
+  modalDesc.textContent = p.desc;
+  modalTags.innerHTML = p.tagLabels.map(t => `<span class="tag ${t.cls}">${t.label}</span>`).join('');
+  modalLink.href = p.link;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
